@@ -7,7 +7,12 @@ test("menu database has exactly eight restaurants and 763 items",()=>{
  assert.equal(getRestaurants().length,8);
  assert.equal(menuStats().items,763);
 });
-test("opening-hours logic handles midnight crossings",()=>{\n const r=getRestaurants().find(x=>x.name==="Taksim Fast Food");\n assert.equal(isRestaurantOpen(r,{getHours:()=>23,getMinutes:()=>30}),true);\n assert.equal(isRestaurantOpen(r,{getHours:()=>9,getMinutes:()=>30}),false);\n});\ntest("search never invents missing menu items",()=>{
+test("opening-hours logic handles midnight crossings",()=>{
+ const r=getRestaurants().find(x=>x.name==="Taksim Fast Food");
+ assert.equal(isRestaurantOpen(r,{getHours:()=>23,getMinutes:()=>30}),true);
+ assert.equal(isRestaurantOpen(r,{getHours:()=>9,getMinutes:()=>30}),false);
+});
+test("search never invents missing menu items",()=>{
  assert.deepEqual(searchMenu({query:"несуществующее блюдо из космоса"}),[]);
 });
 test("cuisine and budget filters return only source menu entries",()=>{
