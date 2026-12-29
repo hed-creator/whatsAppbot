@@ -77,7 +77,7 @@ export function findMenuItem(query,{restaurant="",budget=Infinity}={}){
   const exact=rows.find(x=>norm(x.name)===q);
   if(exact)return exact;
   const terms=tokens(q);
-  return rows.find(x=>terms.length&&terms.every(t=>norm(x.name+" "+x.description+" "+x.composition).includes(t)))||null;
+  return rows.find(x=>terms.length&&terms.every(t=>norm(x.name).includes(t)||translit(x.name).includes(translit(t))))||null;
 }
 export function formatItem(x){return "• "+x.name+" — "+Number(x.price_kzt).toLocaleString("ru-RU")+" ₸ ("+x.restaurant+")"+(x.portion?", "+x.portion:"");}
 export function restaurantInfo(r){
