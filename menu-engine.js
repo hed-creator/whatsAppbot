@@ -46,6 +46,7 @@ export function searchRestaurants({cuisine="",query=""}={}){
 function tokens(s){const stop=new Set(["хочу","хотим","что","чего","какие","какой","есть","меню","блюдо","блюда","для","нас","человек","адам","гостей","гостя","из","на","по","это","мне","можно","пожалуйста","подскажите","найди","найти","заказ","оформить","купить","нужно","надо","которое","который","которые","не","или","and","the","please","want"]);return norm(s).split(" ").filter(t=>t.length>2&&!stop.has(t));}
 export function searchMenu({query="",restaurant="",budget=Infinity,spicy=null,limit=12,cuisine=""}={}){
   const q=tokens(query), r=norm(restaurant), c=norm(cuisine);
+  if(norm(query)&&q.length===0)return [];
   let rows=db.menu.filter(x=>Number.isFinite(Number(x.price_kzt))&&Number(x.price_kzt)<=budget);
   if(r) rows=rows.filter(x=>norm(x.restaurant).includes(r));
   if(c){

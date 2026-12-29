@@ -27,7 +27,7 @@ const isConfirm=s=>/(^|\b)(да|подтверждаю|подтвердить|co
 const isCancel=s=>/(отмена|отменить|cancel|бас тарту)/i.test(s);
 function itemTotal(items){return items.reduce((n,x)=>n+x.item.price_kzt*x.qty,0);}
 function orderText(o){return o.items.map(x=>x.qty+" × "+x.item.name+" — "+(x.item.price_kzt*x.qty).toLocaleString("ru-RU")+" ₸ ("+x.item.restaurant+")").join("\n");}
-function operatorPayload(o,from){return "НОВАЯ ЗАЯВКА MK FAMILY\nКлиент: "+from+"\n"+orderText(o)+"\nИтого по меню: "+itemTotal(o).toLocaleString("ru-RU")+" ₸\nПолучение: "+o.fulfillment+"\nАдрес: "+(o.address||"самовывоз")+"\nКомментарий: "+(o.note||"—")+"\nТребуется подтвердить наличие и финальную стоимость.";}
+function operatorPayload(o,from){return "НОВАЯ ЗАЯВКА MK FAMILY\nКлиент: "+from+"\n"+orderText(o)+"\nИтого по меню: "+itemTotal(o.items).toLocaleString("ru-RU")+" ₸\nПолучение: "+o.fulfillment+"\nАдрес: "+(o.address||"самовывоз")+"\nКомментарий: "+(o.note||"—")+"\nТребуется подтвердить наличие и финальную стоимость.";}
 export async function answer(message,session={},meta={}){
  const s=clean(message), lang=detectLang(s), t=lang==="kk"?L.kk:lang==="mixed"?L.mixed:L.ru;
  const low=s.toLowerCase();
@@ -48,7 +48,7 @@ export async function answer(message,session={},meta={}){
   }
   if(o.stage==="address"){if(s.trim().length<6)return {reply:t.askAddress,session};o.address=s;o.stage="confirm";}
   if(o.stage==="confirm"){
-   if(!isConfirm(s))return {reply:t.askConfirm+"\n\n"+orderText(o)+"\nИтого: "+itemTotal(o).toLocaleString("ru-RU")+" ₸",session};
+   if(!isConfirm(s))return {reply:t.askConfirm+"\n\n"+orderText(o)+"\nИтого: "+itemTotal(o.items).toLocaleString("ru-RU")+" ₸",session};
    const payload=operatorPayload(o,meta.from||session.id||"web");
    delete session.order;
    return {reply:t.sent,session,action:{type:"handoff",text:payload}};
