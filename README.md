@@ -1,22 +1,47 @@
-# MK Family AI Guide — MVP
+# MK Family AI WhatsApp Restaurant Guide
 
-## Run
-1. Install Node.js 20+.
-2. In this folder run `npm install`.
-3. Copy `.env.example` to `.env`.
-4. Add `OPENAI_API_KEY` if you want LLM intent parsing. The demo still works without it using deterministic parsing.
-5. Run `npm start`.
-6. Open http://localhost:3000
+AI-гид по 8 ресторанам MK Family в Актобе. Проект сохраняет исходный `menu.json` как единственный источник блюд, ресторанов, адресов, часов и цен.
 
-## What works
-- Uses all 763 menu records from `menu.json` and 8 restaurant entries.
-- Searches real menu records and displays stored prices.
-- Basic budget, cuisine, people and spicy preference extraction.
-- Delivery and restaurant address answers.
-- LLM is used only to extract intent; recommendations are selected from JSON.
-- Basic WhatsApp webhook verification/incoming event logging scaffold.
+## Реализовано
+- Поиск по 763 позициям меню и 8 ресторанам.
+- Подбор по бюджету, числу гостей, кухне, ресторану, блюду и остроте.
+- Русский, казахский и смешанные запросы; базовая обработка казахской латинской транслитерации.
+- Отдельные ответы по ресторанам, адресам, часам и доставке.
+- Цены всегда читаются из `menu.json`; отсутствующие блюда не заменяются выдуманными аналогами.
+- Многошаговый заказ: позиция → доставка/самовывоз → адрес → подтверждение.
+- Передача подтверждённой заявки оператору через WhatsApp Cloud API.
+- WhatsApp webhook verification, inbound text messages and outbound Cloud API replies.
+- Проверка webhook подписи X-Hub-Signature-256 при заданном WHATSAPP_APP_SECRET.
+- Простая защита от prompt injection, ограничение размера запросов и rate limiting.
+- Демо-интерфейс адаптирован для desktop/mobile.
 
-## Important
-The WhatsApp webhook currently logs inbound messages only. To reply in WhatsApp, implement the Cloud API send-message call using `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`, then expose `/webhook` over HTTPS and configure it in Meta. Never commit `.env`.
+## Запуск локально
+1. Требуется Node.js 20+.
+2. `npm install`
+3. Скопируйте `.env.example` в `.env`.
+4. Для веб-демо достаточно `npm start`.
+5. Откройте `http://localhost:3000`. Проверка: `http://localhost:3000/health`.
+6. Запустите `npm run check` для синтаксической проверки.
 
-This is a demo, not a real ordering system. It does not submit orders or accept payments. Allergens and full ingredients are not guaranteed by the source data; refer those questions to a human operator.
+## WhatsApp Cloud API
+Укажите в окружении:
+- `WHATSAPP_VERIFY_TOKEN` — произвольный длинный секрет для проверки webhook.
+- `WHATSAPP_TOKEN` — постоянный/системный access token Meta.
+- `WHATSAPP_PHONE_NUMBER_ID` — Phone Number ID из Meta Developers.
+- `WHATSAPP_APP_SECRET` — App Secret приложения Meta, чтобы проверять подпись входящих POST.
+- `OPERATOR_WHATSAPP_NUMBER` — номер оператора в международном формате, только цифры.
+- `WHATSAPP_API_VERSION` — версия Graph API (по умолчанию v23.0; обновите на поддерживаемую в вашем Meta App).
+
+Публичный HTTPS URL webhook: `https://ВАШ-ДОМЕН/webhook`. В Meta Developers → WhatsApp → Configuration укажите callback URL и тот же Verify Token, затем подпишитесь на поле `messages`.
+
+## Деплой
+Подходит Render, Railway или VPS. Установите Node 20+, команду запуска `npm start`, добавьте переменные окружения из списка выше. Для Vercel потребуется отдельная адаптация Express в serverless function; текущий сервер рассчитан на постоянно работающий Node process.
+
+## Ограничения и ручная настройка
+- WhatsApp Cloud API требует Meta Business/Developer setup, активный номер, токены, webhook и публичный HTTPS.
+- Оператор должен быть разрешённым получателем/иметь активное WhatsApp окно; вне 24-часового customer-service window для исходящего сообщения могут потребоваться одобренные шаблоны. В этом MVP handoff отправляет обычное текстовое сообщение.
+- Сессии сейчас хранятся в памяти процесса. При рестарте/масштабировании история и незавершённые заказы теряются. Для production подключите Redis/Postgres.
+- Handoff отправляет оператору сводку, но подтверждение наличия, цены, доставка и оплата остаются за человеком. Это не POS/CRM и не создаёт заказ в ресторанной системе.
+- Меню может устареть; обновляйте menu.json из проверенного источника. Бот не гарантирует состав/аллергены.
+- Синтаксическая проверка не заменяет полноценный live-тест с реальным Meta номером и оператором.
+
