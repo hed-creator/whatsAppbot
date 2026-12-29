@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MK Family — AI-гид</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#142033;background:#eef2f7}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
+.app{width:min(760px,100%);height:min(850px,94vh);background:#fff;border:1px solid #dce3ed;border-radius:24px;box-shadow:0 20px 70px #172b4518;display:flex;flex-direction:column;overflow:hidden}
+header{padding:22px 25px;background:#10243e;color:white}header strong{font-size:20px}header p{margin:5px 0 0;color:#b9c9dd;font-size:13px}
+#messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px;background:#f8fafc}
+.msg{max-width:88%;padding:13px 15px;border-radius:16px;white-space:pre-wrap;line-height:1.45;font-size:14px}
+.bot{align-self:flex-start;background:white;border:1px solid #e2e8f0;border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:#dceafe;border-bottom-right-radius:5px}
+form{display:flex;gap:10px;padding:16px;border-top:1px solid #e5eaf1;background:white}
+input{flex:1;min-width:0;border:1px solid #d4dce7;border-radius:12px;padding:14px;font-size:15px;outline:none}
+button{border:0;border-radius:12px;padding:0 22px;background:#1769e0;color:white;font-weight:700;cursor:pointer}
+.hint{padding:0 18px 13px;color:#758398;font-size:11px;background:white}
+</style></head><body><main class="app"><header><strong>MK Family · AI-гид</strong><p>8 ресторанов Актау? Нет — Актобе. Подбор блюд по меню и бюджету.</p></header>
+<section id="messages"><div class="msg bot">Здравствуйте! Я AI-гид MK Family. Помогу выбрать ресторан и блюда по бюджету.\n\nНапример: «Нас 3 человека, казахская кухня, до 15 000 тенге, неострое».</div></section>
+<form id="form"><input id="input" autocomplete="off" placeholder="Напишите, что хотите заказать…" required><button>Отправить</button></form><div class="hint">Демо-прототип. Наличие и итоговую стоимость подтверждает оператор.</div></main>
+<script>
+const box=document.querySelector('#messages'),form=document.querySelector('#form'),input=document.querySelector('#input');
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;box.append(el);box.scrollTop=box.scrollHeight;}
+form.addEventListener('submit',async e=>{e.preventDefault();const message=input.value.trim();if(!message)return;add(message,'user');input.value='';input.disabled=true;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await r.json();add(data.reply||data.error||'Ошибка','bot');}catch{add('Не удалось связаться с сервером.','bot')}finally{input.disabled=false;input.focus();}});
+</script></body></html>
