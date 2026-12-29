@@ -69,8 +69,8 @@ export async function answer(message,session={},meta={}){
   return {reply:t.askItem,session};
  }
  const budget=budgetOf(s),people=peopleOf(s)||1,cuisine=cuisineOf(s),restaurant=findRestaurant(s);
- const query=restaurant?"":s.replace(/до\s*[\d\s.,]+/i,"").replace(/\d+\s*(чел|адам|гост)[а-я]*/i,"").trim();
- const rows=recommend({cuisine,budget:budget??Infinity,people,query: cuisine?"":query,restaurant:restaurant?.name||""});
+ const query=restaurant?"":s.replace(/до\s*[\d\s.,]+/i,"").replace(/\d+\s*(чел|адам|гост)[а-я]*/i,"").replace(/(?:казахск\w*|қазақ\w*|qazaq\w*|узбекск\w*|өзбек\w*|турецк\w*|түрік\w*|паназиатск\w*|азиатск\w*|фастфуд\w*|кофейн\w*)\s*(?:кухн\w*|ас\w*)?/giu,"").replace(/\b(хочу|хотим|нас|мы|для|на|человек|адам|гостей|гостя|please|want)\b/giu,"").trim();
+ const rows=recommend({cuisine,budget:budget??Infinity,people,query,restaurant:restaurant?.name||""});
  if(rows.length){
   const title=restaurant?"В меню "+restaurant.name+":":cuisine?"Подборка по направлению "+cuisine+":":"Нашёл в меню MK Family:";
   const total=budget!==null?"\nБюджет: "+budget.toLocaleString("ru-RU")+" ₸.":"";
