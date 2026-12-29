@@ -43,7 +43,7 @@ export function searchRestaurants({cuisine="",query=""}={}){
   });
   return matched;
 }
-function tokens(s){return norm(s).split(" ").filter(t=>t.length>1);}
+function tokens(s){const stop=new Set(["хочу","хотим","что","чего","какие","какой","есть","меню","блюдо","блюда","для","нас","человек","адам","гостей","гостя","из","на","по","это","мне","можно","пожалуйста","подскажите","найди","найти","заказ","оформить","купить","нужно","надо","которое","который","которые","не","или","and","the","please","want"]);return norm(s).split(" ").filter(t=>t.length>2&&!stop.has(t));}
 export function searchMenu({query="",restaurant="",budget=Infinity,spicy=null,limit=12,cuisine=""}={}){
   const q=tokens(query), r=norm(restaurant), c=norm(cuisine);
   let rows=db.menu.filter(x=>Number.isFinite(Number(x.price_kzt))&&Number(x.price_kzt)<=budget);
@@ -76,7 +76,7 @@ export function findMenuItem(query,{restaurant="",budget=Infinity}={}){
   const exact=rows.find(x=>norm(x.name)===q);
   if(exact)return exact;
   const terms=tokens(q);
-  return rows.find(x=>terms.length&&terms.every(t=>norm(x.name+" "+x.description+" "+x.composition).includes(t)))||rows[0];
+  return rows.find(x=>terms.length&&terms.every(t=>norm(x.name+" "+x.description+" "+x.composition).includes(t)))||null;
 }
 export function formatItem(x){return "• "+x.name+" — "+Number(x.price_kzt).toLocaleString("ru-RU")+" ₸ ("+x.restaurant+")"+(x.portion?", "+x.portion:"");}
 export function restaurantInfo(r){
