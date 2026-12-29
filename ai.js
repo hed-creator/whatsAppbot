@@ -5,7 +5,7 @@ const detectLang=s=>/[әіңғүұқөһ]/i.test(s)?"kk":/[a-z]/i.test(s)&&!/[а
 const tr=s=>String(s).toLowerCase().replace(/shch/g,"щ").replace(/zh/g,"ж").replace(/ch/g,"ч").replace(/sh/g,"ш").replace(/kh/g,"х").replace(/ng/g,"ң").replace(/ya/g,"я").replace(/yu/g,"ю").replace(/a/g,"а").replace(/b/g,"б").replace(/d/g,"д").replace(/e/g,"е").replace(/i/g,"и").replace(/k/g,"к").replace(/m/g,"м").replace(/n/g,"н").replace(/o/g,"о").replace(/p/g,"п").replace(/r/g,"р").replace(/s/g,"с").replace(/t/g,"т").replace(/u/g,"у").replace(/y/g,"ы");
 const has=(s,re)=>re.test(s)||re.test(tr(s));
 const budgetOf=s=>{const m=s.match(/(?:до|бюджет|не более|aspa|дейін|budget)\s*([\d\s.,]+)/i)||s.match(/(\d[\d\s]{2,})\s*(?:тг|тенге|₸|теңге)/i);return m?Number(m[1].replace(/[^\d]/g,""))||null:null;};
-const peopleOf=s=>{const m=s.match(/(\d+)\s*(?:чел(?:овек)?|гост(?:я|ей)?|адам|person)/i);if(m)return Math.min(30,Math.max(1,+m[1]));if(has(s,/\b(двоих|на двоих|екеумізге|екі адамға)\b/i))return 2;return null;};
+const peopleOf=s=>{const raw=String(s);const m=raw.match(/(\d+)\s*(?:чел(?:овек)?|гост(?:я|ей)?|адам|person)/i)||tr(raw).match(/(\d+)\s*(?:чел(?:овек)?|гост(?:я|ей)?|адам|person)/i);if(m)return Math.min(30,Math.max(1,+m[1]));if(has(s,/\b(двоих|на двоих|екеумізге|екі адамға)\b/i))return 2;return null;};
 const cuisineOf=s=>{
  const x=tr(s.toLowerCase());
  if(/казах|қазақ|qazaq|бешбармак|баурсак|бауырсак|казы|қазы/.test(x))return "казахская";
