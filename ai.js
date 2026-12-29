@@ -1,6 +1,8 @@
-import {getRestaurants,getDeliveryRules,searchMenu,recommend,findMenuItem,formatItem,restaurantInfo,searchRestaurants,findRestaurant} from "./menu-engine.js";
+import {getRestaurants,getDeliveryRules,searchMenu,recommend,findMenuItem,formatItem,restaurantInfo,searchRestaurants,findRestaurant,isRestaurantOpen} from "./menu-engine.js";
 
 const clean=s=>String(s||"").slice(0,2000).replace(/[\u0000-\u0008]/g,"");
+const aktobeClock=date=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Aqtobe",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);const h=Number(parts.find(x=>x.type==="hour")?.value||0),m=Number(parts.find(x=>x.type==="minute")?.value||0);return {getHours:()=>h,getMinutes:()=>m};};
+const deliveryOpen=date=>{const c=aktobeClock(date),m=c.getHours()*60+c.getMinutes();return m>=600&&m<1440;};
 const detectLang=s=>/[әіңғүұқөһ]/i.test(s)?"kk":/[a-z]/i.test(s)&&!/[а-я]/i.test(s)?"mixed":"ru";
 const tr=s=>String(s).toLowerCase().replace(/shch/g,"щ").replace(/zh/g,"ж").replace(/ch/g,"ч").replace(/sh/g,"ш").replace(/kh/g,"х").replace(/ng/g,"ң").replace(/ya/g,"я").replace(/yu/g,"ю").replace(/a/g,"а").replace(/b/g,"б").replace(/d/g,"д").replace(/e/g,"е").replace(/i/g,"и").replace(/k/g,"к").replace(/m/g,"м").replace(/n/g,"н").replace(/o/g,"о").replace(/p/g,"п").replace(/r/g,"р").replace(/s/g,"с").replace(/t/g,"т").replace(/u/g,"у").replace(/y/g,"ы");
 const has=(s,re)=>re.test(s)||re.test(tr(s));
@@ -38,11 +40,13 @@ export async function answer(message,session={},meta={}){
   if(o.stage==="item"){
    const item=findMenuItem(s,{restaurant:o.restaurant||""});
    if(!item)return {reply:t.none,session};
+   const restaurant=getRestaurants().find(r=>r.name===item.restaurant);
+   if(restaurant&&!isRestaurantOpen(restaurant,aktobeClock(meta.now||new Date())))return {reply:"Сейчас "+restaurant.name+" закрыт. Часы работы: "+restaurant.branches.map(b=>b.opens+"–"+b.closes).join(", ")+". Выберите блюдо из другого открытого ресторана или вернитесь позже.",session};
    o.items.push({item,qty:quantityOf(s)});o.stage="fulfillment";
   }
   if(o.stage==="fulfillment"){
    if(/самовывоз|алып кет|pickup/i.test(s))o.fulfillment="Самовывоз";
-   else if(/достав|жеткіз|delivery/i.test(s))o.fulfillment="Доставка";
+   else if(/достав|жеткіз|delivery/i.test(s)){if(!deliveryOpen(meta.now||new Date()))return {reply:"Доставка работает ежедневно с "+getDeliveryRules().opens+" до "+getDeliveryRules().closes+" по времени Актобе. Сейчас приём заказов на доставку закрыт; можно выбрать самовывоз.",session};o.fulfillment="Доставка";}
    else return {reply:t.askType,session};
    o.stage=o.fulfillment==="Доставка"?"address":"confirm";
   }
